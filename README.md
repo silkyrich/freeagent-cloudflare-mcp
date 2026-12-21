@@ -69,6 +69,21 @@ Then:
 **Sandbox first?** Set `FREEAGENT_API_BASE=https://api.sandbox.freeagent.com` as a
 Wrangler var and authorize with a [sandbox account](https://signup.sandbox.freeagent.com/signup).
 
+## A second person (Rew's copy)
+
+The owner lock means one deployment serves one FreeAgent login. A second person gets
+their own Worker from the same code, with its own tokens, journal and owner lock:
+
+```bash
+npm run deploy:rew          # wrangler.rew.jsonc → freeagent-rew-connector
+npx wrangler secret put FREEAGENT_CLIENT_ID -c wrangler.rew.jsonc
+npx wrangler secret put FREEAGENT_CLIENT_SECRET -c wrangler.rew.jsonc
+```
+
+Add `https://freeagent-rew-connector.<subdomain>.workers.dev/callback` as a Redirect URI
+on the FreeAgent dev app, then add `…/mcp` as a connector in her assistant. She approves
+with her own FreeAgent login, which pins the copy to her.
+
 ## Ops
 
 ```bash

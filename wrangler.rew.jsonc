@@ -1,0 +1,24 @@
+/**
+ * Rew's copy of the connector: same code, its own Worker, token store, journal
+ * and owner lock. The first FreeAgent login to authorize it owns it.
+ * Deploy with: npm run deploy:rew
+ * Secrets are per Worker: set FREEAGENT_CLIENT_ID, FREEAGENT_CLIENT_SECRET and
+ * COOKIE_ENCRYPTION_KEY with `npx wrangler secret put <NAME> -c wrangler.rew.jsonc`.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "freeagent-rew-connector",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [
+      { "name": "MCP_OBJECT", "class_name": "FreeAgentMCP" },
+      { "name": "TOKEN_STORE", "class_name": "TokenStore" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["FreeAgentMCP", "TokenStore"] }],
+  "triggers": { "crons": ["0 */6 * * *"] },
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "c540df3ddcd44b13ad1006d1fabfc707" }]
+}
